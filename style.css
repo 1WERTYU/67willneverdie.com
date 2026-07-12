@@ -120,6 +120,23 @@ header {
   font-weight: 700;
 }
 
+/* Links */
+a {
+  color: #00ff41;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(0, 255, 65, 0.5);
+  transition: text-shadow 0.15s;
+}
+
+a:hover {
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
+  border-bottom-color: #00ff41;
+}
+
+.comment {
+  color: #666;
+}
+
 .cursor-blink {
   animation: blink 1s step-end infinite;
   color: #00ff41;
