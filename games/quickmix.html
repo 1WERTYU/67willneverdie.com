@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar Quick Mix: Practice Round</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f2,#17131a);--ink:light-dark(#1d1626,#f3eef7);--card:light-dark(#fff,#241d2b);--line:light-dark(#e6dde8,#3a2f44);--red:light-dark(#b0122b,#ff6b81);--ok:light-dark(#0f8a4b,#4ade80);--bad:light-dark(#c4162f,#ff7b8d);--mute:light-dark(#6a5d75,#b9aec4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 56px}
+header{padding:clamp(24px,5vw,44px) 0 12px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900}
+.sub{color:var(--mute);font-weight:700;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.meta li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.who{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who label{font-weight:800;font-size:14px;color:var(--mute)}
+input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;flex:1;max-width:320px}
+details.tip{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 16px}
+details.tip summary{cursor:pointer;font-weight:800;padding:12px 0;min-height:44px}
+details.tip p{margin:0 0 10px}
+details.tip b{color:var(--red)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:18px calc(-1*max(4vw,16px)) 0;padding:10px max(4vw,16px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar .p{flex:1;min-width:140px}
+.bar .p small{font-weight:800;color:var(--mute)}
+.track{height:8px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}
+.track b{display:block;height:100%;width:0;background:var(--red);border-radius:6px;transition:width .2s}
+.time{font-weight:900;font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 20px;font-weight:900}
+.go{background:var(--red);color:light-dark(#fff,#1d1626)}
+.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.q{margin:18px 0 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.qh{font-weight:800;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.num{display:inline-block;background:var(--red);color:light-dark(#fff,#1d1626);border-radius:8px;padding:0 9px;font-weight:900}
+.qh .pt{margin-left:auto}
+.ins{margin:8px 0 10px;font-weight:700}
+select{font:800 15px Nunito,sans-serif;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:40px;max-width:100%}
+select.set{border-color:var(--red)}
+.sent{font-size:clamp(18px,2.6vw,21px);font-weight:700;line-height:2.3}
+.sent.plain{line-height:1.4;margin:2px 0 8px}
+.ch{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--red)}
+.blank{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 6px 0 4px;line-height:1.2}
+.ca{font-size:13px;font-weight:900;color:var(--ok);margin-top:3px}
+select.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+select.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;margin-top:8px;min-height:48px;cursor:pointer;background:var(--bg);font-weight:700}
+.opt:hover{border-color:var(--red)}
+.opt:has(input:checked){border-color:var(--red)}
+.opt input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.opt .mk{margin-left:auto;font-weight:900}
+.done .opt{cursor:default}.done .opt:hover{border-color:var(--line)}
+.opt.right{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.wrong{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opt.right .mk{color:var(--ok)}.opt.wrong .mk{color:var(--bad)}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--bg);border-left:5px solid var(--line);font-size:16px}
+.fb.ok{border-left-color:var(--ok)}.fb.no{border-left-color:var(--bad)}
+.fb .h{display:block;margin-bottom:4px}
+.fb ul{margin:4px 0 0;padding-left:20px}.fb li{margin:3px 0}
+.res{margin-top:18px;padding:20px;border-radius:18px;background:var(--card);border:2px solid var(--red)}
+.res h2{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05}
+.res p{margin:6px 0 0;font-weight:700;color:var(--mute)}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.skills div{background:var(--bg);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}
+.skills b{display:block;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.msg{margin-top:12px;font-weight:800;color:var(--red);min-height:24px}
+.hide{display:none!important}
+.only-missed .q.right{display:none}
+</style>
+<div class="wrap">
+<header>
+  <h1>Grammar Quick Mix</h1>
+  <p class="sub">Sentence types, objects, verbs, and prepositions in one round</p>
+  <ul class="meta"><li>12 questions</li><li>Multiple choice + labeling</li><li>About 10 minutes</li><li>Practice only</li></ul>
+  <div class="who"><label for="nm">Name (optional)</label><input id="nm" type="text" maxlength="40" autocomplete="off"></div>
+  <details class="tip"><summary>Quick reminder before you start</summary>
+    <p><b>Simple:</b> one independent clause (it can still have two subjects or two verbs). <b>Compound:</b> two independent clauses joined by a comma + FANBOYS word or a semicolon. <b>Complex:</b> an independent clause + a dependent clause (starts with <i>because, although, when, if, after, before…</i>).</p>
+    <p><b>Transitive verb:</b> an action verb that passes its action to a direct object. <b>Direct object:</b> answers "verb what?" <b>Indirect object:</b> answers "to or for whom?" and sits between the verb and the direct object.</p>
+    <p><b>Preposition:</b> shows how a noun relates to another word (in, on, after, across, for…). The noun after it is its object, not a direct or indirect object.</p>
+  </details>
+</header>
+
+<div class="bar">
+  <div class="p"><small id="prog">Answered 0 of 12</small><div class="track"><b id="fill"></b></div></div>
+  <div class="time" id="time" aria-label="Time for this attempt">00:00</div>
+  <button class="go" id="submit">Submit quiz</button>
+</div>
+<div class="msg" id="msg" role="status"></div>
+<section class="res hide" id="res" aria-live="polite"></section>
+<div id="qs"></div>
+<div class="row" style="margin-top:22px"><button class="go hide" id="again">Try again (new order)</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LBL={TV:'transitive verb',DO:'direct object',IO:'indirect object',P:'preposition'};
+const OPTS=['TV','DO','IO','P'];
+const TYPES=['Simple','Compound','Complex'];
+
+/* ---- sentence types: {s, ans, why} ---- */
+const SENT=[
+ {s:'My little brother and I built a fort in the living room.',ans:'Simple',why:'One independent clause. “My little brother and I” is a compound <i>subject</i> sharing one verb (built), and “in the living room” is just a prepositional phrase.'},
+ {s:'The librarian handed Ava a book about whales.',ans:'Simple',why:'One subject (the librarian) and one verb (handed). Ava (indirect object) and a book about whales (direct object) are objects, and objects never add a clause.'},
+ {s:'The wind howled all night, but the cabin stayed warm.',ans:'Compound',why:'Two independent clauses (the wind howled / the cabin stayed warm) joined by a comma + <b>but</b>.'},
+ {s:'I finished my chores; then I went outside.',ans:'Compound',why:'A semicolon joins two independent clauses. “Then I went outside” has its own subject (I) and could stand alone.'},
+ {s:'Before the movie started, we bought popcorn.',ans:'Complex',why:'“Before the movie started” is a dependent clause: it has a subject and verb but can’t stand alone. “We bought popcorn” is the independent clause.'},
+ {s:'Our team lost the game even though we played hard.',ans:'Complex',why:'“Even though we played hard” is a dependent clause at the end of the sentence.'}
+];
+
+/* ---- labeling: [chunk, label, object of preposition (for P)] ---- */
+const FILL=[
+ {s:'My aunt',p:['My aunt ',['sent','TV'],' ',['the twins','IO'],' ',['a package','DO'],' ',['from','P','Ohio'],' Ohio.']},
+ {s:'The cheetah',p:['The cheetah ',['chased','TV'],' ',['the gazelle','DO'],' ',['across','P','the field'],' the field.']},
+ {s:'The principal',p:['The principal ',['gave','TV'],' ',['our class','IO'],' ',['extra recess','DO'],' ',['after','P','the test'],' the test.']},
+ {s:'Lucas',p:['Lucas ',['drew','TV'],' ',['a map','DO'],' ',['on','P','the board'],' the board.']},
+ {s:'Nora',p:['Nora ',['cooked','TV'],' ',['her grandfather','IO'],' ',['a big dinner','DO'],' ',['for','P','his birthday'],' his birthday.']},
+ {s:'The movers',p:['The movers ',['carried','TV'],' ',['the heavy sofa','DO'],' ',['up','P','the stairs'],' the stairs.']}
+];
+FILL.forEach(f=>{const ch=f.p.filter(x=>Array.isArray(x));f.v=(ch.find(c=>c[1]==='TV')||[])[0];f.d=(ch.find(c=>c[1]==='DO')||[])[0]});
+
+function why(f,c){
+  const [w,l,x]=c,W='<b>'+esc(w)+'</b>';
+  if(l==='TV')return W+' is an action verb with a direct object (<b>'+esc(f.d)+'</b>), so it\'s transitive.';
+  if(l==='DO')return 'Ask "'+esc(f.s)+' '+esc(f.v)+' what?" → '+W+'. It receives the action, so it\'s the direct object.';
+  if(l==='IO')return W+' sits between the verb and the direct object, and answers "'+esc(f.v)+' '+esc(f.d)+' to or for whom?" That makes it the indirect object.';
+  return W+' links its object (<b>'+esc(x)+'</b>) to the rest of the sentence. "'+esc(w+' '+x)+'" is a prepositional phrase.';
+}
+
+let qs=[],done=false,warned=false,t0=0,tick=null;
+function start(){
+  done=false;warned=false;
+  qs=shuffle([...SENT.map(s=>({type:'s',s})),...FILL.map(f=>({type:'f',f}))]);
+  $('qs').classList.remove('only-missed','done');$('res').classList.add('hide');$('again').classList.add('hide');$('submit').classList.remove('hide');$('msg').textContent='';
+  $('qs').innerHTML=qs.map((q,n)=>{
+    const head=t=>'<div class="qh"><span class="num">'+(n+1)+'</span>'+t+'<span class="pt">1 point</span></div>';
+    if(q.type==='s')return'<div class="q" id="q'+n+'">'+head('Multiple choice')+'<p class="ins">Is this sentence simple, compound, or complex?</p><p class="sent plain">'+esc(q.s.s)+'</p>'+
+      TYPES.map(t=>'<label class="opt" data-t="'+t+'"><input type="radio" name="q'+n+'" value="'+t+'"><span>'+t+'</span><span class="mk"></span></label>').join('')+'<div class="fb hide"></div></div>';
+    let k=0;
+    return'<div class="q" id="q'+n+'">'+head('Fill in the blank')+'<p class="ins">Label each underlined word or phrase as a transitive verb, direct object, indirect object, or preposition.</p><div class="sent">'+
+      q.f.p.map(x=>typeof x==='string'?esc(x):'<span class="ch">'+esc(x[0])+'</span><span class="blank"><select data-q="'+n+'" data-j="'+(k++)+'" aria-label="'+esc(x[0])+'"><option value="">Choose…</option>'+OPTS.map(o=>'<option value="'+o+'">'+LBL[o]+'</option>').join('')+'</select></span>').join('')+
+      '</div><div class="fb hide"></div></div>';
+  }).join('');
+  t0=Date.now();clearInterval(tick);tick=setInterval(upTime,1000);upTime();upProg();window.scrollTo(0,0);
+}
+function upTime(){const s=Math.floor((Date.now()-t0)/1000);$('time').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const complete=n=>qs[n].type==='s'?!!$('q'+n).querySelector('input:checked'):[...$('q'+n).querySelectorAll('select')].every(s=>s.value);
+function upProg(){const c=qs.filter((_,n)=>complete(n)).length;$('prog').textContent='Answered '+c+' of '+qs.length;$('fill').style.width=(c/qs.length*100)+'%';return c}
+$('qs').addEventListener('change',e=>{
+  if(done)return;
+  if(e.target.tagName==='SELECT')e.target.classList.toggle('set',!!e.target.value);
+  warned=false;$('msg').textContent='';upProg();
+});
+$('submit').onclick=()=>{
+  if(done)return;const left=qs.length-upProg();
+  if(left&&!warned){warned=true;$('msg').textContent='You have '+left+' question'+(left>1?'s':'')+' not fully answered. Press Submit again to finish anyway (blanks count as wrong).';return}
+  finish();
+};
+function finish(){
+  done=true;clearInterval(tick);upTime();
+  let score=0;const sk={S:[0,0],TV:[0,0],DO:[0,0],IO:[0,0],P:[0,0]};
+  qs.forEach((q,n)=>{
+    const box=$('q'+n),fb=box.querySelector('.fb'),notes=[];let all=true;
+    if(q.type==='s'){
+      const pick=(box.querySelector('input:checked')||{}).value,ans=q.s.ans,ok=pick===ans;
+      sk.S[1]++;if(ok){sk.S[0]++}else all=false;
+      box.querySelectorAll('.opt').forEach(o=>{
+        o.querySelector('input').disabled=true;
+        if(o.dataset.t===ans){o.classList.add('right');o.querySelector('.mk').textContent='✓ Correct'}
+        else if(o.dataset.t===pick){o.classList.add('wrong');o.querySelector('.mk').textContent='✗ Your answer'}
+      });
+      fb.innerHTML='<b class="h">'+(ok?'1 / 1 point · Correct: '+ans:'0 / 1 point · '+(pick?'Not quite. The answer is '+ans+'.':'Unanswered. The answer is '+ans+'.'))+'</b>'+q.s.why;
+    }else{
+      const chunks=q.f.p.filter(x=>Array.isArray(x));
+      box.querySelectorAll('select').forEach(s=>{
+        const j=+s.dataset.j,c=chunks[j],ans=c[1],ok=s.value===ans;
+        sk[ans][1]++;s.disabled=true;s.classList.remove('set');s.classList.add(ok?'right':'wrong');
+        if(ok)sk[ans][0]++;
+        else{all=false;s.insertAdjacentHTML('afterend','<span class="ca">Correct answer: '+esc(LBL[ans])+'</span>');
+          notes.push('<li><b>'+esc(c[0])+'</b> → '+esc(LBL[ans])+'. '+why(q.f,c)+'</li>')}
+      });
+      fb.innerHTML=all?'<b class="h">1 / 1 point</b>You correctly identified every part of the sentence!':'<b class="h">0 / 1 point</b>Every blank has to be right for the point. Here\'s what to fix:<ul>'+notes.join('')+'</ul>';
+    }
+    if(all)score++;
+    box.classList.add(all?'right':'wrong');fb.classList.remove('hide');fb.classList.add(all?'ok':'no');
+  });
+  $('qs').classList.add('done');
+  const pct=Math.round(score/qs.length*100),nm=$('nm').value.trim();
+  const S=[['S','Sentence types'],['TV','Transitive verbs'],['DO','Direct objects'],['IO','Indirect objects'],['P','Prepositions']];
+  $('res').innerHTML='<h2>'+score+' / '+qs.length+' · '+pct+'%</h2><p>'+(nm?esc(nm)+', ':'')+'time for this attempt: '+$('time').textContent+'. Labeling questions are all-or-nothing, like the real quiz.</p>'+
+    '<div class="skills">'+S.map(([k,t])=>'<div>'+t+'<b>'+sk[k][0]+' / '+sk[k][1]+'</b>right</div>').join('')+'</div>'+
+    '<div class="row"><button class="alt" id="miss">Show only missed questions</button></div>';
+  $('res').classList.remove('hide');$('again').classList.remove('hide');$('submit').classList.add('hide');$('msg').textContent='';
+  $('miss').onclick=()=>{const on=$('qs').classList.toggle('only-missed');$('miss').textContent=on?'Show all questions':'Show only missed questions'};
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('again').onclick=start;
+start();
+}
+</script>
+</body>
+</html>
