@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>67willneverdie - quiz</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* quiz tab: game switcher, "+" set maker, and a player for your own sets */
+    .container.wide { max-width: 1000px; }
+    .qtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .qtab, .qbtn {
+      font: inherit; font-size: 0.85rem; cursor: pointer; min-height: 40px;
+      background: #0d0d0d; color: #9a9a9a; border: 1px solid #333; border-radius: 6px; padding: 6px 14px;
+    }
+    .qtab:hover, .qbtn:hover { color: #00ff41; border-color: #00ff41; }
+    .qtab.on { color: #0a0a0a; background: #00ff41; border-color: #00ff41; font-weight: 700; }
+    .qtab.plus { color: #00ff41; border-style: dashed; font-weight: 700; font-size: 1.1rem; padding: 4px 16px; }
+    .qtab.plus.on { color: #0a0a0a; border-style: solid; }
+    .qbtn.go { color: #0a0a0a; background: #00ff41; border-color: #00ff41; font-weight: 700; }
+    .qbtn.go:hover { color: #0a0a0a; box-shadow: 0 0 12px rgba(0,255,65,.5); }
+    .qbtn.danger:hover { color: #ff5f57; border-color: #ff5f57; }
+    .qtab:focus-visible, .qbtn:focus-visible, .qin:focus-visible, .choice:focus-visible { outline: 2px solid #00ff41; outline-offset: 2px; }
+    .hide { display: none !important; }
+    .muted { color: #666; }
+    .gamebox { border: 1px solid #333; border-radius: 6px; overflow: hidden; background: #000; }
+    .gamebox iframe { display: block; width: 100%; height: max(640px, calc(100vh - 120px)); border: 0; }
+    .gamebar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; margin-bottom: 8px; }
+
+    /* editor */
+    .qin {
+      font: inherit; font-size: 0.9rem; width: 100%; background: #0a0a0a; color: #e0e0e0;
+      border: 1px solid #333; border-radius: 6px; padding: 8px 10px; min-height: 40px;
+    }
+    textarea.qin { resize: vertical; min-height: 60px; line-height: 1.5; }
+    .lbl { display: block; font-size: 0.8rem; color: #00ff41; margin: 14px 0 6px; }
+    .qcard { border: 1px solid #2a2a2a; border-radius: 6px; padding: 14px; margin-top: 14px; background: #0d0d0d; }
+    .qcard .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .crow { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .crow input[type=radio] { width: 20px; height: 20px; accent-color: #00ff41; flex: none; cursor: pointer; }
+    .crow .x { flex: none; padding: 4px 10px; min-height: 36px; }
+    .help { font-size: 0.8rem; color: #666; margin-top: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+    .err { color: #ff5f57; font-size: 0.85rem; margin-top: 12px; min-height: 1.2em; }
+    .ok { color: #00ff41; font-size: 0.85rem; }
+
+    /* player */
+    .pq { font-size: 1.15rem; line-height: 1.6; margin: 8px 0 16px; color: #fff; white-space: pre-wrap; }
+    .choices { display: grid; gap: 10px; }
+    .choice {
+      font: inherit; text-align: left; cursor: pointer; background: #0d0d0d; color: #e0e0e0;
+      border: 1px solid #333; border-radius: 6px; padding: 12px 14px 12px 40px; position: relative; min-height: 48px;
+    }
+    .choice:hover:not(:disabled) { border-color: #00ff41; }
+    .choice kbd { position: absolute; left: 12px; top: 12px; color: #00ff41; font-family: inherit; }
+    .choice:disabled { cursor: default; }
+    .choice.right { border-color: #28c840; background: rgba(40,200,64,.12); color: #fff; }
+    .choice.wrong { border-color: #ff5f57; background: rgba(255,95,87,.12); }
+    .choice.dim { opacity: .45; }
+    .fb { margin-top: 14px; border-left: 3px solid #333; padding: 8px 12px; background: #0d0d0d; }
+    .fb.good { border-color: #28c840; } .fb.bad { border-color: #ff5f57; }
+    .prog { display: flex; justify-content: space-between; font-size: 0.8rem; color: #666; }
+    .track { height: 4px; background: #222; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .track b { display: block; height: 100%; background: #00ff41; width: 0; transition: width .2s; }
+    .big { font-size: clamp(2rem, 6vw, 3rem); color: #00ff41; text-shadow: 0 0 10px rgba(0,255,65,.6); }
+    .misslist { margin: 12px 0 0 0; padding-left: 20px; }
+    .misslist li { margin: 6px 0; }
+    .setlist { display: grid; gap: 8px; margin-top: 10px; }
+    .setitem { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; border: 1px solid #2a2a2a; border-radius: 6px; padding: 10px 12px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="container wide">
+    <header>
+      <h1 class="glitch" data-text="67willneverdie">67willneverdie</h1>
+      <p class="tagline">// quiz<span class="cursor">_</span></p>
+    </header>
+
+    <nav class="nav-links">
+      <a href="index.html"><span class="prompt">&gt;</span> home</a>
+      <a href="skiing.html"><span class="prompt">&gt;</span> ski racing</a>
+      <a href="quiz.html" class="active"><span class="prompt">&gt;</span> quiz</a>
+    </nav>
+
+    <main>
+      <section class="terminal">
+        <div class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title" id="ttl">quiz.sh</span>
+        </div>
+        <div class="terminal-body">
+          <div class="qtabs" id="tabs" role="tablist" aria-label="Quizzes"></div>
+
+          <!-- built-in games -->
+          <div id="vGame" class="hide">
+            <div class="gamebar"><span class="muted" id="gameNote"></span><a id="gameFull" href="#" target="_blank" rel="noopener">open full screen &#8599;</a></div>
+            <div class="gamebox"><iframe id="frame" title="Grammar game"></iframe></div>
+          </div>
+
+          <!-- set maker (the + button) -->
+          <div id="vEdit" class="hide">
+            <p><span class="prompt">$</span> <span id="editHead">new_set</span></p>
+            <label class="lbl" for="setName">set name</label>
+            <input class="qin" id="setName" maxlength="60" placeholder="e.g. Chapter 4 vocab" autocomplete="off">
+            <div id="qList"></div>
+            <div class="row"><button class="qbtn" id="addQ">+ add question</button></div>
+            <div class="err" id="editErr" role="alert"></div>
+            <div class="row">
+              <button class="qbtn go" id="saveSet">save set</button>
+              <button class="qbtn" id="cancelEdit">cancel</button>
+              <button class="qbtn danger hide" id="delSet">delete set</button>
+            </div>
+            <details style="margin-top:26px">
+              <summary class="muted" style="cursor:pointer">share or import a set</summary>
+              <p class="help">Sets are saved in this browser only. To move one to another device, copy its share code there and paste it here.</p>
+              <div id="shareBox" class="hide">
+                <label class="lbl" for="shareOut">share code for this set</label>
+                <textarea class="qin" id="shareOut" readonly></textarea>
+                <div class="row"><button class="qbtn" id="copyShare">copy code</button><span class="ok" id="copyMsg"></span></div>
+              </div>
+              <label class="lbl" for="importIn">paste a share code</label>
+              <textarea class="qin" id="importIn" placeholder="paste code here"></textarea>
+              <div class="row"><button class="qbtn" id="importBtn">import as a new set</button><span class="err" id="importMsg" style="margin:0"></span></div>
+            </details>
+          </div>
+
+          <!-- player for your own sets -->
+          <div id="vPlay" class="hide">
+            <div id="playArea"></div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 67willneverdie</p>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const KEY = '67wnd-quiz-sets';
+  const GAMES = {
+    objection: { label: '> objection!', src: 'games/objection.html', title: 'objection.sh', note: 'Courtroom, Duel and Focus modes. Best on a big screen.' },
+    quickmix:  { label: '> quick mix',  src: 'games/quickmix.html',  title: 'quickmix.sh',  note: '12-question practice round. Scores on submit.' }
+  };
+
+  /* ---------- storage (this browser only) ---------- */
+  function load() {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(okSet) : []; }
+    catch (e) { return []; }
+  }
+  function save(sets) {
+    try { localStorage.setItem(KEY, JSON.stringify(sets)); return true; }
+    catch (e) { return false; }
+  }
+  // checks a set's shape (used for saved data and for pasted share codes)
+  function okSet(s) {
+    return s && typeof s === 'object' && typeof s.name === 'string' && s.name.trim() && s.name.length <= 60 &&
+      Array.isArray(s.qs) && s.qs.length >= 1 && s.qs.length <= 200 &&
+      s.qs.every(q => q && typeof q.q === 'string' && q.q.trim() && q.q.length <= 500 &&
+        Array.isArray(q.c) && q.c.length >= 2 && q.c.length <= 4 && q.c.every(c => typeof c === 'string' && c.trim() && c.length <= 200) &&
+        new Set(q.c).size === q.c.length && Number.isInteger(q.a) && q.a >= 0 && q.a < q.c.length &&
+        (q.w === undefined || (typeof q.w === 'string' && q.w.length <= 500)));
+  }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let sets = load();
+
+  /* ---------- tabs ---------- */
+  let view = '';
+  function renderTabs() {
+    const t = [];
+    for (const k in GAMES) t.push('<button class="qtab' + (view === k ? ' on' : '') + '" data-go="' + k + '" role="tab" aria-selected="' + (view === k) + '">' + esc(GAMES[k].label) + '</button>');
+    for (const s of sets) t.push('<button class="qtab' + (view === 'set-' + s.id ? ' on' : '') + '" data-go="set-' + esc(s.id) + '" role="tab" aria-selected="' + (view === 'set-' + s.id) + '">' + esc(s.name) + '</button>');
+    t.push('<button class="qtab plus' + (view === 'new' ? ' on' : '') + '" data-go="new" title="Make a new set of questions" aria-label="Make a new set of questions">+</button>');
+    $('tabs').innerHTML = t.join('');
+  }
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+  function show(id) { for (const v of ['vGame', 'vEdit', 'vPlay']) $(v).classList.toggle('hide', v !== id); }
+
+  function go(where, noHash) {
+    if (GAMES[where]) {
+      view = where; const g = GAMES[where];
+      if ($('frame').getAttribute('src') !== g.src) $('frame').setAttribute('src', g.src);
+      $('frame').title = g.label.replace('> ', '');
+      $('gameNote').textContent = g.note; $('gameFull').href = g.src; $('ttl').textContent = g.title;
+      show('vGame');
+    } else if (where === 'new') {
+      view = 'new'; openEditor(null); $('ttl').textContent = 'new_set.sh';
+    } else if (where.startsWith('edit-') && findSet(where.slice(5))) {
+      view = where; openEditor(findSet(where.slice(5))); $('ttl').textContent = 'edit_set.sh';
+    } else if (where.startsWith('set-') && findSet(where.slice(4))) {
+      view = where; startPlay(findSet(where.slice(4))); $('ttl').textContent = 'my_set.sh';
+    } else {
+      return go('objection', noHash);
+    }
+    renderTabs();
+    if (!noHash) history.replaceState(null, '', '#' + view);
+  }
+  const findSet = id => sets.find(s => s.id === id);
+
+  /* ---------- the + set maker ---------- */
+  let editing = null;   // id of the set being edited, or null for a new one
+  function blankQ() { return { q: '', c: ['', ''], a: -1, w: '' }; }
+  function openEditor(set) {
+    editing = set ? set.id : null;
+    $('editHead').textContent = set ? 'edit_set "' + set.name + '"' : 'new_set';
+    $('setName').value = set ? set.name : '';
+    $('qList').innerHTML = '';
+    (set ? set.qs : [blankQ()]).forEach(addQCard);
+    $('editErr').textContent = '';
+    $('delSet').classList.toggle('hide', !set);
+    $('shareBox').classList.toggle('hide', !set);
+    $('shareOut').value = set ? toCode(set) : '';
+    $('copyMsg').textContent = ''; $('importMsg').textContent = ''; $('importIn').value = '';
+    show('vEdit');
+    $('setName').focus();
+  }
+  let qn = 0;
+  function addQCard(q) {
+    const n = ++qn, div = document.createElement('div');
+    div.className = 'qcard';
+    div.innerHTML =
+      '<div class="top"><span class="prompt qnum"></span><button class="qbtn danger x rmQ" type="button">remove</button></div>' +
+      '<label class="lbl" for="q' + n + '">question</label>' +
+      '<textarea class="qin qtext" id="q' + n + '" maxlength="500" placeholder="e.g. Which word is the direct object? &quot;Maya wrote her pen pal a letter.&quot;"></textarea>' +
+      '<span class="lbl">answers <span class="muted">(click the circle next to the right one)</span></span>' +
+      '<div class="clist"></div>' +
+      '<div class="row" style="margin-top:8px"><button class="qbtn addC" type="button">+ add answer</button></div>' +
+      '<label class="lbl" for="w' + n + '">why it\'s right <span class="muted">(optional, shown after answering)</span></label>' +
+      '<input class="qin qwhy" id="w' + n + '" maxlength="500" autocomplete="off">';
+    div.querySelector('.qtext').value = q.q;
+    div.querySelector('.qwhy').value = q.w || '';
+    q.c.forEach((c, i) => addChoice(div, c, i === q.a));
+    $('qList').appendChild(div);
+    renumber();
+    return div;
+  }
+  function addChoice(card, text, right) {
+    const list = card.querySelector('.clist');
+    if (list.children.length >= 4) return;
+    const r = document.createElement('div');
+    r.className = 'crow';
+    const grp = 'r' + card.querySelector('.qtext').id;
+    r.innerHTML = '<input type="radio" name="' + grp + '" aria-label="This is the right answer"><input class="qin ctext" maxlength="200" autocomplete="off" placeholder="answer"><button class="qbtn danger x rmC" type="button" aria-label="Remove this answer">&times;</button>';
+    r.querySelector('.ctext').value = text;
+    r.querySelector('input[type=radio]').checked = !!right;
+    list.appendChild(r);
+    syncChoiceButtons(card);
+  }
+  function syncChoiceButtons(card) {
+    const n = card.querySelector('.clist').children.length;
+    card.querySelector('.addC').classList.toggle('hide', n >= 4);
+    card.querySelectorAll('.rmC').forEach(b => b.disabled = n <= 2);
+  }
+  function renumber() {
+    const cards = [...$('qList').children];
+    cards.forEach((c, i) => { c.querySelector('.qnum').textContent = '# question ' + (i + 1); c.querySelector('.rmQ').disabled = cards.length <= 1; });
+  }
+  $('qList').addEventListener('click', e => {
+    const card = e.target.closest('.qcard'); if (!card) return;
+    if (e.target.closest('.rmQ')) { if ($('qList').children.length > 1) { card.remove(); renumber(); } }
+    else if (e.target.closest('.addC')) { addChoice(card, '', false); const l = card.querySelectorAll('.ctext'); l[l.length - 1].focus(); }
+    else if (e.target.closest('.rmC')) { const row = e.target.closest('.crow'); if (card.querySelector('.clist').children.length > 2) { row.remove(); syncChoiceButtons(card); } }
+  });
+  $('addQ').onclick = () => { const c = addQCard(blankQ()); c.querySelector('.qtext').focus(); };
+
+  // read the form; returns {set} or {err}
+  function readForm() {
+    const name = $('setName').value.trim();
+    if (!name) return { err: 'Give your set a name.', focus: $('setName') };
+    const qs = [];
+    const cards = [...$('qList').children];
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i], text = card.querySelector('.qtext').value.trim();
+      const rows = [...card.querySelectorAll('.crow')];
+      const c = [], seen = new Set(); let a = -1;
+      for (const r of rows) {
+        const v = r.querySelector('.ctext').value.trim();
+        if (!v) continue;
+        if (seen.has(v)) return { err: 'Question ' + (i + 1) + ' has the same answer twice ("' + v + '").', focus: r.querySelector('.ctext') };
+        seen.add(v);
+        if (r.querySelector('input[type=radio]').checked) a = c.length;
+        c.push(v);
+      }
+      if (!text) return { err: 'Question ' + (i + 1) + ' needs some question text.', focus: card.querySelector('.qtext') };
+      if (c.length < 2) return { err: 'Question ' + (i + 1) + ' needs at least 2 answers.', focus: card.querySelector('.ctext') };
+      if (a < 0) return { err: 'Question ' + (i + 1) + ': click the circle next to the right answer.', focus: card.querySelector('input[type=radio]') };
+      const w = card.querySelector('.qwhy').value.trim();
+      qs.push(w ? { q: text, c, a, w } : { q: text, c, a });
+    }
+    return { set: { name, qs } };
+  }
+  $('saveSet').onclick = () => {
+    const r = readForm();
+    if (r.err) { $('editErr').textContent = r.err; if (r.focus) r.focus.focus(); return; }
+    let s;
+    if (editing && findSet(editing)) { s = findSet(editing); s.name = r.set.name; s.qs = r.set.qs; }
+    else { s = Object.assign({ id: newId() }, r.set); sets.push(s); }
+    if (!save(sets)) { $('editErr').textContent = 'Couldn\'t save. This browser may be blocking storage (private mode?).'; return; }
+    go('set-' + s.id);
+  };
+  $('cancelEdit').onclick = () => { if (editing && findSet(editing)) go('set-' + editing); else go(sets.length ? 'set-' + sets[sets.length - 1].id : 'objection'); };
+  $('delSet').onclick = () => {
+    const btn = $('delSet');
+    if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'click again to delete'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'delete set'; }, 3000); return; }
+    sets = sets.filter(s => s.id !== editing); save(sets); go('objection');
+  };
+
+  /* share codes: the set as text, so it can be pasted on another device */
+  function toCode(set) {
+    const json = JSON.stringify({ name: set.name, qs: set.qs });
+    return 'Q67:' + btoa(unescape(encodeURIComponent(json)));
+  }
+  function fromCode(code) {
+    try {
+      const t = code.trim().replace(/^Q67:/, '');
+      const s = JSON.parse(decodeURIComponent(escape(atob(t))));
+      const clean = { name: String(s.name || '').slice(0, 60), qs: s.qs };
+      return okSet(clean) ? clean : null;
+    } catch (e) { return null; }
+  }
+  $('copyShare').onclick = () => {
+    $('shareOut').select();
+    (navigator.clipboard ? navigator.clipboard.writeText($('shareOut').value) : Promise.reject())
+      .then(() => $('copyMsg').textContent = 'copied', () => { document.execCommand('copy'); $('copyMsg').textContent = 'copied'; });
+  };
+  $('importBtn').onclick = () => {
+    const s = fromCode($('importIn').value);
+    if (!s) { $('importMsg').textContent = 'That code didn\'t work. Make sure you pasted all of it.'; return; }
+    const n = Object.assign({ id: newId() }, s);
+    sets.push(n); save(sets); go('set-' + n.id);
+  };
+
+  /* ---------- playing your own set ---------- */
+  let P = null;
+  function startPlay(set, onlyThese) {
+    const qs = (onlyThese || set.qs.map((q, i) => i)).map(i => ({ i, q: set.qs[i], order: shuffle(set.qs[i].c.map((c, k) => k)) }));
+    P = { set, list: shuffle(qs), n: 0, right: 0, miss: [], done: false };
+    show('vPlay'); askQ();
+  }
+  function askQ() {
+    const it = P.list[P.n], total = P.list.length;
+    P.locked = false;
+    $('playArea').innerHTML =
+      '<div class="prog"><span>' + esc(P.set.name) + '</span><span>' + (P.n + 1) + ' / ' + total + ' &middot; ' + P.right + ' right</span></div>' +
+      '<div class="track"><b style="width:' + (P.n / total * 100) + '%"></b></div>' +
+      '<p class="pq">' + esc(it.q.q) + '</p>' +
+      '<div class="choices">' + it.order.map((k, j) => '<button class="choice" data-k="' + k + '"><kbd>' + (j + 1) + '</kbd>' + esc(it.q.c[k]) + '</button>').join('') + '</div>' +
+      '<div id="fbArea"></div>' +
+      '<div class="row"><button class="qbtn" id="editThis">edit set</button></div>';
+    $('editThis').onclick = () => go('edit-' + P.set.id);
+    const first = $('playArea').querySelector('.choice'); if (first) first.focus();
+  }
+  function pickAnswer(k) {
+    if (!P || P.locked) return;
+    P.locked = true;
+    const it = P.list[P.n], ok = k === it.q.a;
+    if (ok) P.right++; else P.miss.push(it.i);
+    $('playArea').querySelectorAll('.choice').forEach(b => {
+      const bk = +b.dataset.k; b.disabled = true;
+      b.classList.add(bk === it.q.a ? 'right' : bk === k ? 'wrong' : 'dim');
+    });
+    const last = P.n + 1 >= P.list.length;
+    $('fbArea').innerHTML = '<div class="fb ' + (ok ? 'good' : 'bad') + '">' +
+      (ok ? '<span class="highlight">correct.</span>' : '<span style="color:#ff5f57;font-weight:700">not quite.</span> the answer is <span class="highlight">' + esc(it.q.c[it.q.a]) + '</span>.') +
+      (it.q.w ? '<br>' + esc(it.q.w) : '') + '</div>' +
+      '<div class="row"><button class="qbtn go" id="nextQ">' + (last ? 'see score' : 'next &rsaquo;') + '</button></div>';
+    $('nextQ').onclick = nextQ; $('nextQ').focus();
+  }
+  function nextQ() {
+    if (!P || !P.locked) return;
+    P.n++;
+    if (P.n < P.list.length) return askQ();
+    P.done = true;
+    const total = P.list.length, pct = Math.round(P.right / total * 100);
+    const missed = [...new Set(P.miss)];
+    $('playArea').innerHTML =
+      '<p class="muted">' + esc(P.set.name) + ' &mdash; done</p>' +
+      '<div class="big">' + P.right + ' / ' + total + '</div><p>' + pct + '% ' + (pct === 100 ? '&mdash; perfect run.' : pct >= 80 ? '&mdash; solid.' : '&mdash; run it again.') + '</p>' +
+      (missed.length ? '<p class="lbl" style="margin-top:20px">missed:</p><ul class="misslist">' + missed.map(i => '<li>' + esc(P.set.qs[i].q) + ' <span class="muted">&rarr;</span> <span class="highlight">' + esc(P.set.qs[i].c[P.set.qs[i].a]) + '</span></li>').join('') + '</ul>' : '') +
+      '<div class="row"><button class="qbtn go" id="again">play again</button>' + (missed.length ? '<button class="qbtn" id="againMiss">practice missed only</button>' : '') + '<button class="qbtn" id="editThis">edit set</button></div>';
+    $('again').onclick = () => startPlay(P.set);
+    if (missed.length) $('againMiss').onclick = () => startPlay(P.set, missed);
+    $('editThis').onclick = () => go('edit-' + P.set.id);
+    $('again').focus();
+  }
+  $('playArea').addEventListener('click', e => { const b = e.target.closest('.choice'); if (b && !b.disabled) pickAnswer(+b.dataset.k); });
+  document.addEventListener('keydown', e => {
+    if ($('vPlay').classList.contains('hide') || !P || P.done) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (/^[1-4]$/.test(e.key) && !P.locked) { const b = $('playArea').querySelectorAll('.choice')[+e.key - 1]; if (b) b.click(); }
+  });
+
+  /* ---------- start ---------- */
+  go(decodeURIComponent(location.hash.slice(1)) || 'objection', false);
+  window.addEventListener('hashchange', () => go(decodeURIComponent(location.hash.slice(1)) || 'objection', true));
+})();
+</script>
+</body>
+</html>
