@@ -23,9 +23,6 @@
     .qtab:focus-visible, .qbtn:focus-visible, .qin:focus-visible, .choice:focus-visible { outline: 2px solid #00ff41; outline-offset: 2px; }
     .hide { display: none !important; }
     .muted { color: #666; }
-    .gamebox { border: 1px solid #333; border-radius: 6px; overflow: hidden; background: #000; }
-    .gamebox iframe { display: block; width: 100%; height: max(640px, calc(100vh - 120px)); border: 0; }
-    .gamebar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; margin-bottom: 8px; }
 
     /* editor */
     .qin {
@@ -95,24 +92,18 @@
         <div class="terminal-body">
           <div class="qtabs" id="tabs" role="tablist" aria-label="Quizzes"></div>
 
-          <!-- built-in games -->
-          <div id="vGame" class="hide">
-            <div class="gamebar"><span class="muted" id="gameNote"></span><a id="gameFull" href="#" target="_blank" rel="noopener">open full screen &#8599;</a></div>
-            <div class="gamebox"><iframe id="frame" title="Grammar game"></iframe></div>
-          </div>
-
           <!-- set maker (the + button) -->
           <div id="vEdit" class="hide">
             <p><span class="prompt">$</span> <span id="editHead">new_set</span></p>
-            <label class="lbl" for="setName">set name</label>
+            <label class="lbl" for="setName">quiz name</label>
             <input class="qin" id="setName" maxlength="60" placeholder="e.g. Chapter 4 vocab" autocomplete="off">
             <div id="qList"></div>
             <div class="row"><button class="qbtn" id="addQ">+ add question</button></div>
             <div class="err" id="editErr" role="alert"></div>
             <div class="row">
-              <button class="qbtn go" id="saveSet">save set</button>
+              <button class="qbtn go" id="saveSet">save quiz</button>
               <button class="qbtn" id="cancelEdit">cancel</button>
-              <button class="qbtn danger hide" id="delSet">delete set</button>
+              <button class="qbtn danger hide" id="delSet">delete quiz</button>
             </div>
             <details style="margin-top:26px">
               <summary class="muted" style="cursor:pointer">share or import a set</summary>
@@ -148,10 +139,6 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const KEY = '67wnd-quiz-sets';
-  const GAMES = {
-    objection: { label: '> objection!', src: 'games/objection.html', title: 'objection.sh', note: 'Courtroom, Duel and Focus modes. Best on a big screen.' },
-    quickmix:  { label: '> quick mix',  src: 'games/quickmix.html',  title: 'quickmix.sh',  note: '12-question practice round. Scores on submit.' }
-  };
 
   /* ---------- storage (this browser only) ---------- */
   function load() {
@@ -178,30 +165,23 @@
   let view = '';
   function renderTabs() {
     const t = [];
-    for (const k in GAMES) t.push('<button class="qtab' + (view === k ? ' on' : '') + '" data-go="' + k + '" role="tab" aria-selected="' + (view === k) + '">' + esc(GAMES[k].label) + '</button>');
     for (const s of sets) t.push('<button class="qtab' + (view === 'set-' + s.id ? ' on' : '') + '" data-go="set-' + esc(s.id) + '" role="tab" aria-selected="' + (view === 'set-' + s.id) + '">' + esc(s.name) + '</button>');
-    t.push('<button class="qtab plus' + (view === 'new' ? ' on' : '') + '" data-go="new" title="Make a new set of questions" aria-label="Make a new set of questions">+</button>');
+    t.push('<button class="qtab plus' + (view === 'new' ? ' on' : '') + '" data-go="new" title="Make a new quiz" aria-label="Make a new quiz">+ make a quiz</button>');
     $('tabs').innerHTML = t.join('');
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 
-  function show(id) { for (const v of ['vGame', 'vEdit', 'vPlay']) $(v).classList.toggle('hide', v !== id); }
+  function show(id) { for (const v of ['vEdit', 'vPlay']) $(v).classList.toggle('hide', v !== id); }
 
   function go(where, noHash) {
-    if (GAMES[where]) {
-      view = where; const g = GAMES[where];
-      if ($('frame').getAttribute('src') !== g.src) $('frame').setAttribute('src', g.src);
-      $('frame').title = g.label.replace('> ', '');
-      $('gameNote').textContent = g.note; $('gameFull').href = g.src; $('ttl').textContent = g.title;
-      show('vGame');
-    } else if (where === 'new') {
+    if (where === 'new') {
       view = 'new'; openEditor(null); $('ttl').textContent = 'new_set.sh';
     } else if (where.startsWith('edit-') && findSet(where.slice(5))) {
       view = where; openEditor(findSet(where.slice(5))); $('ttl').textContent = 'edit_set.sh';
     } else if (where.startsWith('set-') && findSet(where.slice(4))) {
       view = where; startPlay(findSet(where.slice(4))); $('ttl').textContent = 'my_set.sh';
     } else {
-      return go('objection', noHash);
+      return go('new', noHash);
     }
     renderTabs();
     if (!noHash) history.replaceState(null, '', '#' + view);
@@ -213,7 +193,7 @@
   function blankQ() { return { q: '', c: ['', ''], a: -1, w: '' }; }
   function openEditor(set) {
     editing = set ? set.id : null;
-    $('editHead').textContent = set ? 'edit_set "' + set.name + '"' : 'new_set';
+    $('editHead').textContent = set ? 'edit_quiz "' + set.name + '"' : 'make_a_quiz';
     $('setName').value = set ? set.name : '';
     $('qList').innerHTML = '';
     (set ? set.qs : [blankQ()]).forEach(addQCard);
@@ -309,11 +289,11 @@
     if (!save(sets)) { $('editErr').textContent = 'Couldn\'t save. This browser may be blocking storage (private mode?).'; return; }
     go('set-' + s.id);
   };
-  $('cancelEdit').onclick = () => { if (editing && findSet(editing)) go('set-' + editing); else go(sets.length ? 'set-' + sets[sets.length - 1].id : 'objection'); };
+  $('cancelEdit').onclick = () => { if (editing && findSet(editing)) go('set-' + editing); else if (sets.length) go('set-' + sets[sets.length - 1].id); else openEditor(null); };
   $('delSet').onclick = () => {
     const btn = $('delSet');
-    if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'click again to delete'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'delete set'; }, 3000); return; }
-    sets = sets.filter(s => s.id !== editing); save(sets); go('objection');
+    if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'click again to delete'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'delete quiz'; }, 3000); return; }
+    sets = sets.filter(s => s.id !== editing); save(sets); go('new');
   };
 
   /* share codes: the set as text, so it can be pasted on another device */
@@ -402,8 +382,8 @@
   });
 
   /* ---------- start ---------- */
-  go(decodeURIComponent(location.hash.slice(1)) || 'objection', false);
-  window.addEventListener('hashchange', () => go(decodeURIComponent(location.hash.slice(1)) || 'objection', true));
+  go(decodeURIComponent(location.hash.slice(1)) || 'new', false);
+  window.addEventListener('hashchange', () => go(decodeURIComponent(location.hash.slice(1)) || 'new', true));
 })();
 </script>
 </body>
